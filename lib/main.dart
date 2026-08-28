@@ -85,6 +85,66 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     });
     _addStepAndPlay();
   }
+
+  void _addStepAndPlay() {
+    _sequence.add(_random.nextInt(padColors.length));
+    _playSequence();
+  }
+ 
+  Duration get _stepDuration {
+    // Speeds up as the sequence grows, with a floor so it stays playable.
+    final ms = max(650 - (_sequence.length * 25), 280);
+    return Duration(milliseconds: ms);
+  }
+
+  Future<void> _playSequence() async {
+    setState(() {
+      _state = GameState.showingSequence;
+      _playerInput.clear();
+    });
+ 
+    // Small pause before playback starts so the player can get ready.
+    await Future.delayed(const Duration(milliseconds: 500));
+ 
+    for (final padIndex in _sequence) {
+      if (!mounted) return;
+      setState(() => _activePad = padIndex);
+      await Future.delayed(_stepDuration);
+      if (!mounted) return;
+      setState(() => _activePad = null);
+      await Future.delayed(Duration(milliseconds: (_stepDuration.inMilliseconds * 0.35).round()));
+    }
+ 
+    if (!mounted) return;
+    setState(() => _state = GameState.awaitingInput);
+  }
+
+  void _onPadTapped(int padIndex) {
+    if (_state != GameState.awaitingInput) return;
+ 
+    HapticFeedback.lightImpact();
+    setState(() => _tappedPad = padIndex);
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (mounted) setState(() => _tappedPad = null);
+    });
+ 
+    _playerInput.add(padIndex);
+    final currentStep = _playerInput.length - 1;
+ 
+    if (_playerInput[currentStep] != _sequence[currentStep]) {
+      _endGame();
+      return;
+    }
+ 
+    if (_playerInput.length == _sequence.length) {
+      // Round complete.
+      setState(() => _score++);
+      HapticFeedback.mediumImpact();
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) _addStepAndPlay();
+      });
+    }
+  }
  
  
  
