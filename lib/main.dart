@@ -192,6 +192,156 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       ],
     );
   }
+
+  Widget _statChip(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            letterSpacing: 1.5,
+            color: Colors.white.withOpacity(0.5),
+          ),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+      ],
+    );
+  }
+ 
+  Widget _buildCenterArea() {
+    switch (_state) {
+      case GameState.idle:
+        return _buildStartPrompt();
+      case GameState.showingSequence:
+        return _buildStatusText('Watch closely...', Colors.white70);
+      case GameState.awaitingInput:
+        return _buildStatusText('Your turn', const Color(0xFF00E5A0));
+      case GameState.gameOver:
+        return _buildGameOver();
+    }
+  }
+ 
+  Widget _buildStartPrompt() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'Watch the pattern.\nRepeat it back.\nDon\'t break the chain.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white70, fontSize: 16, height: 1.5),
+          ),
+          const SizedBox(height: 28),
+          ElevatedButton(
+            onPressed: _startGame,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF3DA9FC),
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            ),
+            child: const Text('START', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          ),
+        ],
+      ),
+    );
+  }
+ 
+  Widget _buildStatusText(String text, Color color) {
+    return Center(
+      child: Text(
+        text,
+        style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+ 
+  Widget _buildGameOver() {
+    final bool isNewHighScore = _score >= _highScore && _score > 0;
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text('Chain broken!', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Text('You reached a score of $_score', style: const TextStyle(color: Colors.white70, fontSize: 15)),
+          if (isNewHighScore) ...[
+            const SizedBox(height: 6),
+            const Text('New best! 🎉', style: TextStyle(color: Color(0xFFFFD23F), fontWeight: FontWeight.w700)),
+          ],
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _startGame,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF5470),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            ),
+            child: const Text('TRY AGAIN', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          ),
+        ],
+      ),
+    );
+  }
+ 
+  Widget _buildPadGrid() {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 4,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+        ),
+        itemBuilder: (context, index) => _buildPad(index),
+      ),
+    );
+  }
+ 
+  Widget _buildPad(int index) {
+    final baseColor = padColors[index];
+    final bool isLit = _activePad == index || _tappedPad == index;
+    final bool isInteractive = _state == GameState.awaitingInput;
+ 
+    return GestureDetector(
+      onTap: () => _onPadTapped(index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: isLit ? baseColor : baseColor.withOpacity(0.28),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: isLit
+              ? [
+                  BoxShadow(
+                    color: baseColor.withOpacity(0.7),
+                    blurRadius: 24,
+                    spreadRadius: 2,
+                  ),
+                ]
+              : [],
+          border: Border.all(
+            color: baseColor.withOpacity(isInteractive ? 0.9 : 0.4),
+            width: 2,
+          ),
+        ),
+      ),
+    );
+  }
+}
+ 
  
  
  
