@@ -145,6 +145,53 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       });
     }
   }
+
+
+  void _endGame() {
+    HapticFeedback.heavyImpact();
+    _saveHighScoreIfNeeded();
+    setState(() => _state = GameState.gameOver);
+  }
+ 
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            children: [
+              _buildHeader(),
+              const SizedBox(height: 12),
+              Expanded(child: _buildCenterArea()),
+              const SizedBox(height: 12),
+              _buildPadGrid(),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+   Widget _buildHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _statChip('SCORE', '$_score'),
+        const Text(
+          'EchoTap',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.2,
+            color: Colors.white,
+          ),
+        ),
+        _statChip('BEST', '$_highScore'),
+      ],
+    );
+  }
  
  
  
